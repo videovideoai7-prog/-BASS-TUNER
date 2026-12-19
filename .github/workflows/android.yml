@@ -1,0 +1,46 @@
+
+name: Build PRESTASI MAMPET Bass Tuner
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -o PRESTASI_MAMPET_BASS_TUNER_v1.3_GITHUB_READY.zip -d .
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Android APK
+        working-directory: BassChromaticTuner
+        run: gradle --no-daemon clean assembleDebug assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRESTASI-MAMPET-BASS-TUNER-APK
+          path: BassChromaticTuner/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
